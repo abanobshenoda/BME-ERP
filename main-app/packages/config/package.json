@@ -9,5 +9,8 @@
     "build": "tsc -p tsconfig.json",
     "lint": "echo \"No lint configured for @bme-erp/config\"",
     "type-check": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }

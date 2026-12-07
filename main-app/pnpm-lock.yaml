@@ -10,23 +10,35 @@ importers:
     dependencies:
       '@prisma/client':
         specifier: 6.19.0
-        version: 6.19.0(prisma@6.19.0)
+        version: 6.19.0(prisma@6.19.0)(typescript@6.0.2)
       bcryptjs:
         specifier: ^3.0.3
         version: 3.0.3
     devDependencies:
+      '@playwright/test':
+        specifier: ^1.65.2
+        version: 1.65.2
+      '@vitest/coverage-v8':
+        specifier: 4.1.12
+        version: 4.1.12(vitest@4.1.12)
       dotenv:
         specifier: 16.6.1
         version: 16.6.1
       prisma:
         specifier: 6.19.0
-        version: 6.19.0
+        version: 6.19.0(typescript@6.0.2)
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
       turbo:
         specifier: 2.5.6
         version: 2.5.6
+      typescript:
+        specifier: 6.0.2
+        version: 6.0.2
+      vitest:
+        specifier: 4.1.12
+        version: 4.1.12(@types/node@24.19.4)(@vitest/coverage-v8@4.1.12)(vite@8.4.1)
 
   apps/api:
     dependencies:
@@ -102,7 +114,7 @@ importers:
     dependencies:
       next:
         specifier: 16.5.0
-        version: 16.5.0(@babel/core@7.29.17)(@types/node@20.19.43)(react-dom@19.3.1)(react@19.3.1)
+        version: 16.5.0(@babel/core@7.29.17)(@playwright/test@1.65.2)(@types/node@20.19.43)(react-dom@19.3.1)(react@19.3.1)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -135,7 +147,11 @@ importers:
         specifier: ^5
         version: 5.9.3
 
-  packages/config: {}
+  packages/config:
+    dependencies:
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
   packages/eslint-config: {}
 
@@ -1922,7 +1938,14 @@ packages:
       '@noble/hashes': 1.8.2
     dev: true
 
-  /@prisma/client@6.19.0(prisma@6.19.0):
+  /@playwright/test@1.65.2:
+    resolution: {integrity: sha512-YCNiTHPXCL7V3SOXfjAW27WcmwhqtInvsSbz8by1nRKZ7n6/GGgZfXtEx2ALLs+yUpiMptPFCT9V4HskTVw8Tg==}
+    engines: {node: '>=20'}
+    hasBin: true
+    dependencies:
+      playwright: 1.65.2
+
+  /@prisma/client@6.19.0(prisma@6.19.0)(typescript@6.0.2):
     resolution: {integrity: sha512-QXFT+N/bva/QI2qoXmjBzL7D6aliPffIwP+81AdTGq0FXDoLxLkWivGMawG8iM5B9BKfxLIXxfWWAF6wbuJU6g==}
     engines: {node: '>=18.18'}
     requiresBuild: true
@@ -1935,7 +1958,8 @@ packages:
       typescript:
         optional: true
     dependencies:
-      prisma: 6.19.0
+      prisma: 6.19.0(typescript@6.0.2)
+      typescript: 6.0.2
     dev: false
 
   /@prisma/config@6.19.0:
@@ -5399,7 +5423,7 @@ packages:
     dependencies:
       content-type: 2.1.0
 
-  /next@16.5.0(@babel/core@7.29.17)(@types/node@20.19.43)(react-dom@19.3.1)(react@19.3.1):
+  /next@16.5.0(@babel/core@7.29.17)(@playwright/test@1.65.2)(@types/node@20.19.43)(react-dom@19.3.1)(react@19.3.1):
     resolution: {integrity: sha512-L3GsRCRxyxzQS7TSkr/rHY65hUg7v/GdHEhyHuXJ0SSFkCTbL492gk2OUUVZc6+2hIUIdn6WTaFuTH+LogRFNw==}
     engines: {node: '>=20.9.0'}
     hasBin: true
@@ -5422,6 +5446,7 @@ packages:
     dependencies:
       '@next/env': 16.5.0
       '@next/safe-image-optimization': 0.0.5
+      '@playwright/test': 1.65.2
       '@swc/helpers': 0.5.24
       baseline-browser-mapping: 2.11.42
       caniuse-lite: 1.0.30001830
@@ -5754,6 +5779,18 @@ packages:
       exsolve: 1.2.0
       pathe: 2.0.3
 
+  /playwright-core@1.65.2:
+    resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  /playwright@1.65.2:
+    resolution: {integrity: sha512-Bfg9lfUnqknFzjWrvz2GMckl656TWYwDHiR+T8MQK1V+Sp1D+ODuxpcsnMQ31BYH+LBiKs6kXRMInesqO8F41w==}
+    engines: {node: '>=20'}
+    hasBin: true
+    dependencies:
+      playwright-core: 1.65.2
+
   /pluralize@8.0.0:
     resolution: {integrity: sha512-Nc3IT5yHzflTfbjgqWcCPpo7DaKy4FnpB0l/zCAW0Tc7jxAiuqSxHasntB3D7887LSrA93kDJ9IXovxJYxyLCA==}
     engines: {node: '>=4'}
@@ -5793,7 +5830,7 @@ packages:
     hasBin: true
     dev: true
 
-  /prisma@6.19.0:
+  /prisma@6.19.0(typescript@6.0.2):
     resolution: {integrity: sha512-F3eX7K+tWpkbhl3l4+VkFtrwJlLXbAM+f9jolgoUZbFcm1DgHZ4cq9AgVEgUym2au5Ad/TDLN8lg83D+M10ycw==}
     engines: {node: '>=18.18'}
     hasBin: true
@@ -5806,6 +5843,7 @@ packages:
     dependencies:
       '@prisma/config': 6.19.0
       '@prisma/engines': 6.19.0
+      typescript: 6.0.2
     transitivePeerDependencies:
       - magicast
 
@@ -6736,6 +6774,11 @@ packages:
     hasBin: true
     dev: true
 
+  /typescript@6.0.2:
+    resolution: {integrity: sha512-bGdAIrZ0wiGDo5l8c++HWtbaNCWTS4UTv7RaTH/ThVIgjkveJt83m74bBHMJkuCbslY8ixgLBVZJIOiQlQTjfQ==}
+    engines: {node: '>=14.17'}
+    hasBin: true
+
   /typescript@6.0.3:
     resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
     engines: {node: '>=14.17'}
@@ -7074,4 +7117,3 @@ packages:
 
   /zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
-    dev: true
