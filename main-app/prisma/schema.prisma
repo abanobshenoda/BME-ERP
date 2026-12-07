@@ -1,0 +1,337 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UnitCategory {
+  COUNT
+  MASS
+  VOLUME
+  LENGTH
+  AREA
+  VOLUME_3D
+
+  @@map("unit_category")
+}
+
+enum SalaryComponentType {
+  EARNING
+  DEDUCTION
+
+  @@map("salary_component_type")
+}
+
+model User {
+  id           String       @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  email        String       @unique @db.VarChar(320)
+  passwordHash String       @map("password_hash") @db.VarChar(255)
+  firstName    String       @map("first_name") @db.VarChar(100)
+  lastName     String       @map("last_name") @db.VarChar(100)
+  isActive     Boolean      @default(true) @map("is_active")
+  roles        UserRole[]
+  branches     UserBranch[]
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt    DateTime?    @map("deleted_at") @db.Timestamptz(6)
+  createdById  String?      @map("created_by_id") @db.Uuid
+  updatedById  String?      @map("updated_by_id") @db.Uuid
+  version      Int          @default(1)
+
+  @@index([deletedAt])
+  @@map("users")
+}
+
+model Role {
+  id          String           @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  code        String           @unique @db.VarChar(80)
+  name        String           @db.VarChar(120)
+  description String?          @db.VarChar(500)
+  isSystem    Boolean          @default(false) @map("is_system")
+  users       UserRole[]
+  permissions RolePermission[]
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime?        @map("deleted_at") @db.Timestamptz(6)
+  createdById String?          @map("created_by_id") @db.Uuid
+  updatedById String?          @map("updated_by_id") @db.Uuid
+  version     Int              @default(1)
+
+  @@index([deletedAt])
+  @@map("roles")
+}
+
+model Permission {
+  id          String           @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  code        String           @unique @db.VarChar(160)
+  module      String           @db.VarChar(80)
+  resource    String           @db.VarChar(80)
+  action      String           @db.VarChar(40)
+  description String?          @db.VarChar(500)
+  roles       RolePermission[]
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime?        @map("deleted_at") @db.Timestamptz(6)
+  createdById String?          @map("created_by_id") @db.Uuid
+  updatedById String?          @map("updated_by_id") @db.Uuid
+  version     Int              @default(1)
+
+  @@index([module, resource])
+  @@index([deletedAt])
+  @@map("permissions")
+}
+
+model UserRole {
+  id          String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  roleId      String    @map("role_id") @db.Uuid
+  user        User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  role        Role      @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdById String?   @map("created_by_id") @db.Uuid
+  updatedById String?   @map("updated_by_id") @db.Uuid
+  version     Int       @default(1)
+
+  @@unique([userId, roleId])
+  @@index([deletedAt])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  id           String     @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  roleId       String     @map("role_id") @db.Uuid
+  permissionId String     @map("permission_id") @db.Uuid
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt    DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  createdById  String?    @map("created_by_id") @db.Uuid
+  updatedById  String?    @map("updated_by_id") @db.Uuid
+  version      Int        @default(1)
+
+  @@unique([roleId, permissionId])
+  @@index([deletedAt])
+  @@map("role_permissions")
+}
+
+model Branch {
+  id          String       @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  code        String       @unique @db.VarChar(40)
+  name        String       @db.VarChar(160)
+  isDefault   Boolean      @default(false) @map("is_default")
+  isActive    Boolean      @default(true) @map("is_active")
+  departments Department[]
+  warehouses  Warehouse[]
+  users       UserBranch[]
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime?    @map("deleted_at") @db.Timestamptz(6)
+  createdById String?      @map("created_by_id") @db.Uuid
+  updatedById String?      @map("updated_by_id") @db.Uuid
+  version     Int          @default(1)
+
+  @@index([deletedAt])
+  @@map("branches")
+}
+
+model UserBranch {
+  id          String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  branchId    String    @map("branch_id") @db.Uuid
+  isDefault   Boolean   @default(false) @map("is_default")
+  user        User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  branch      Branch    @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdById String?   @map("created_by_id") @db.Uuid
+  updatedById String?   @map("updated_by_id") @db.Uuid
+  version     Int       @default(1)
+
+  @@unique([userId, branchId])
+  @@index([deletedAt])
+  @@map("user_branches")
+}
+
+model Department {
+  id          String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  branchId    String    @map("branch_id") @db.Uuid
+  code        String    @db.VarChar(40)
+  name        String    @db.VarChar(120)
+  isActive    Boolean   @default(true) @map("is_active")
+  branch      Branch    @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdById String?   @map("created_by_id") @db.Uuid
+  updatedById String?   @map("updated_by_id") @db.Uuid
+  version     Int       @default(1)
+
+  @@unique([branchId, code])
+  @@index([deletedAt])
+  @@map("departments")
+}
+
+model Warehouse {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  branchId    String    @map("branch_id") @db.Uuid
+  code        String    @db.VarChar(40)
+  name        String    @db.VarChar(120)
+  location    String?   @db.VarChar(250)
+  isActive    Boolean   @default(true) @map("is_active")
+  branch      Branch    @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdById String?   @map("created_by_id") @db.Uuid
+  updatedById String?   @map("updated_by_id") @db.Uuid
+  version     Int       @default(1)
+
+  @@unique([branchId, code])
+  @@index([deletedAt])
+  @@map("warehouses")
+}
+
+model Uom {
+  id            String       @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  code          String       @unique @db.VarChar(20)
+  name          String       @db.VarChar(80)
+  symbol        String       @db.VarChar(20)
+  category      UnitCategory
+  decimalPlaces Int          @default(2) @map("decimal_places")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt     DateTime?    @map("deleted_at") @db.Timestamptz(6)
+  createdById   String?      @map("created_by_id") @db.Uuid
+  updatedById   String?      @map("updated_by_id") @db.Uuid
+  version       Int          @default(1)
+
+  @@index([deletedAt])
+  @@map("uoms")
+}
+
+model TaxGroup {
+  id          String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  code        String    @unique @db.VarChar(40)
+  name        String    @db.VarChar(100)
+  rate        Decimal   @db.Decimal(5, 2)
+  isDefault   Boolean   @default(false) @map("is_default")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdById String?   @map("created_by_id") @db.Uuid
+  updatedById String?   @map("updated_by_id") @db.Uuid
+  version     Int       @default(1)
+
+  @@index([deletedAt])
+  @@map("tax_groups")
+}
+
+model Governorate {
+  id          String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  code        String    @unique @db.VarChar(40)
+  name        String    @db.VarChar(120)
+  nameAr      String    @map("name_ar") @db.VarChar(120)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdById String?   @map("created_by_id") @db.Uuid
+  updatedById String?   @map("updated_by_id") @db.Uuid
+  version     Int       @default(1)
+
+  @@index([deletedAt])
+  @@map("governorates")
+}
+
+model LeaveType {
+  id              String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  code            String    @unique @db.VarChar(40)
+  name            String    @db.VarChar(100)
+  annualQuotaDays Decimal   @default(0) @map("annual_quota_days") @db.Decimal(5, 2)
+  isPaid          Boolean   @default(true) @map("is_paid")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdById     String?   @map("created_by_id") @db.Uuid
+  updatedById     String?   @map("updated_by_id") @db.Uuid
+  version         Int       @default(1)
+
+  @@index([deletedAt])
+  @@map("leave_types")
+}
+
+model SalaryComponent {
+  id          String              @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  code        String              @unique @db.VarChar(40)
+  name        String              @db.VarChar(100)
+  type        SalaryComponentType
+  isTaxable   Boolean             @default(false) @map("is_taxable")
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime?           @map("deleted_at") @db.Timestamptz(6)
+  createdById String?             @map("created_by_id") @db.Uuid
+  updatedById String?             @map("updated_by_id") @db.Uuid
+  version     Int                 @default(1)
+
+  @@index([deletedAt])
+  @@map("salary_components")
+}
+
+model HolidayCalendar {
+  id          String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  name        String    @db.VarChar(120)
+  year        Int
+  isDefault   Boolean   @default(false) @map("is_default")
+  holidays    Holiday[]
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdById String?   @map("created_by_id") @db.Uuid
+  updatedById String?   @map("updated_by_id") @db.Uuid
+  version     Int       @default(1)
+
+  @@unique([name, year])
+  @@index([deletedAt])
+  @@map("holiday_calendars")
+}
+
+model Holiday {
+  id              String          @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  calendarId      String          @map("calendar_id") @db.Uuid
+  date            DateTime        @db.Date
+  name            String          @db.VarChar(120)
+  holidayCalendar HolidayCalendar @relation(fields: [calendarId], references: [id], onDelete: Restrict)
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt       DateTime?       @map("deleted_at") @db.Timestamptz(6)
+  createdById     String?         @map("created_by_id") @db.Uuid
+  updatedById     String?         @map("updated_by_id") @db.Uuid
+  version         Int             @default(1)
+
+  @@unique([calendarId, date])
+  @@index([deletedAt])
+  @@map("holidays")
+}
+
+model NumberSequence {
+  id          String    @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  code        String    @unique @db.VarChar(40)
+  prefix      String    @db.VarChar(20)
+  nextValue   BigInt    @default(1) @map("next_value")
+  padding     Int       @default(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdById String?   @map("created_by_id") @db.Uuid
+  updatedById String?   @map("updated_by_id") @db.Uuid
+  version     Int       @default(1)
+
+  @@index([deletedAt])
+  @@map("number_sequences")
+}

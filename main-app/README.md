@@ -24,3 +24,15 @@ pnpm docker:up
 ```
 
 `pnpm docker:up` starts PostgreSQL, Redis, MinIO, MailHog, Prometheus, Grafana, and Loki. Copy `.env.example` to `.env` to override the local development defaults. Services bind to localhost; use `pnpm docker:ps` to inspect health and `pnpm docker:down` to stop them while retaining persisted data. MinIO is built from its tagged upstream source because upstream now distributes the community edition as source; its first build takes longer than subsequent starts.
+
+## Database setup
+
+```bash
+cp .env.example .env
+pnpm docker:up
+pnpm db:migrate
+pnpm db:seed
+pnpm db:studio
+```
+
+Set a private `SEED_ADMIN_PASSWORD` in `.env` before the first seed. Later seeds preserve the existing admin password. The development admin email defaults to `admin@bme-erp.local`; never use the example credentials outside local development.
