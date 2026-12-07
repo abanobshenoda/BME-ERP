@@ -16,8 +16,8 @@ Steps:
 - [x] 5. Create root package.json with workspaces configuration
 - [x] 6. Test pnpm install across the workspace
 - [x] 7. Verify Turborepo configuration with pnpm turbo graph
-- [ ] 8. Commit changes: git commit -m "feat: set up Turborepo monorepo structure with web, api, and packages"
-- [ ] 8. Push to remote: git push -u origin feat/p00-t02-create-monorepo
+- [x] 8. Commit changes: git commit -m "feat: set up Turborepo monorepo structure with web, api, and packages"
+- [x] 8. Push to remote: git push -u origin feat/p00-t02-create-monorepo
 
 Done when: Turborepo monorepo is properly configured with pnpm workspace, all directories created, and pnpm install works across the workspace.
 
