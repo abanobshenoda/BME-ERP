@@ -11,7 +11,11 @@
     "test": "turbo run test",
     "format": "turbo run format",
     "clean": "turbo run clean",
-    "graph": "turbo run build --graph"
+    "graph": "turbo run build --graph",
+    "docker:up": "docker compose -f docker/docker-compose.yml up -d",
+    "docker:down": "docker compose -f docker/docker-compose.yml down",
+    "docker:logs": "docker compose -f docker/docker-compose.yml logs -f",
+    "docker:ps": "docker compose -f docker/docker-compose.yml ps"
   },
   "devDependencies": {
     "turbo": "2.5.6"
